@@ -1,0 +1,151 @@
+#!/bin/bash
+set -euo pipefail
+
+GPU="${1:-0}"
+RESULTS_DIR="${RESULTS_DIR:-./exp_results/baseline}"
+CHECKPOINTS_DIR="${CHECKPOINTS_DIR:-./checkpoints}"
+PYTHON_BIN="${PYTHON_BIN:-python}"
+
+mkdir -p "${RESULTS_DIR}"
+
+model_name=PatchTST
+
+echo "Running ETTm1_96_96_PatchTST_base_pl96_long_term_forecast_MSE_baseline_0"
+if [[ -f "${RESULTS_DIR}/ETTm1_96_96_PatchTST_base_pl96_long_term_forecast_MSE_baseline_0/metrics.yaml" && "${RERUN:-0}" != "1" ]]; then
+  echo "Skip existing ETTm1_96_96_PatchTST_base_pl96_long_term_forecast_MSE_baseline_0"
+else
+"${PYTHON_BIN}" -u run.py \
+  --task_name long_term_forecast \
+  --is_training 1 \
+  --root_path ./dataset/ETT-small/ \
+  --data_path ETTm1.csv \
+  --model_id ETTm1_96_96 \
+  --model PatchTST \
+  --data ETTm1 \
+  --features M \
+  --seq_len 96 \
+  --label_len 48 \
+  --pred_len 96 \
+  --e_layers 1 \
+  --d_layers 1 \
+  --factor 3 \
+  --enc_in 7 \
+  --dec_in 7 \
+  --c_out 7 \
+  --des MSE_baseline \
+  --itr 1 \
+  --batch_size 32 \
+  --n_heads 2 \
+  --sobolev_loss_mode base \
+  --no_save \
+  --fix_seed 2023 \
+  --output_pred \
+  --results "${RESULTS_DIR}" \
+  --checkpoints "${CHECKPOINTS_DIR}" \
+  --gpu "${GPU}"
+fi
+
+echo "Running ETTm1_96_192_PatchTST_base_pl192_long_term_forecast_MSE_baseline_0"
+if [[ -f "${RESULTS_DIR}/ETTm1_96_192_PatchTST_base_pl192_long_term_forecast_MSE_baseline_0/metrics.yaml" && "${RERUN:-0}" != "1" ]]; then
+  echo "Skip existing ETTm1_96_192_PatchTST_base_pl192_long_term_forecast_MSE_baseline_0"
+else
+"${PYTHON_BIN}" -u run.py \
+  --task_name long_term_forecast \
+  --is_training 1 \
+  --root_path ./dataset/ETT-small/ \
+  --data_path ETTm1.csv \
+  --model_id ETTm1_96_192 \
+  --model PatchTST \
+  --data ETTm1 \
+  --features M \
+  --seq_len 96 \
+  --label_len 48 \
+  --pred_len 192 \
+  --e_layers 3 \
+  --d_layers 1 \
+  --factor 3 \
+  --enc_in 7 \
+  --dec_in 7 \
+  --c_out 7 \
+  --des MSE_baseline \
+  --itr 1 \
+  --batch_size 128 \
+  --n_heads 2 \
+  --sobolev_loss_mode base \
+  --no_save \
+  --fix_seed 2023 \
+  --output_pred \
+  --results "${RESULTS_DIR}" \
+  --checkpoints "${CHECKPOINTS_DIR}" \
+  --gpu "${GPU}"
+fi
+
+echo "Running ETTm1_96_336_PatchTST_base_pl336_long_term_forecast_MSE_baseline_0"
+if [[ -f "${RESULTS_DIR}/ETTm1_96_336_PatchTST_base_pl336_long_term_forecast_MSE_baseline_0/metrics.yaml" && "${RERUN:-0}" != "1" ]]; then
+  echo "Skip existing ETTm1_96_336_PatchTST_base_pl336_long_term_forecast_MSE_baseline_0"
+else
+"${PYTHON_BIN}" -u run.py \
+  --task_name long_term_forecast \
+  --is_training 1 \
+  --root_path ./dataset/ETT-small/ \
+  --data_path ETTm1.csv \
+  --model_id ETTm1_96_336 \
+  --model PatchTST \
+  --data ETTm1 \
+  --features M \
+  --seq_len 96 \
+  --label_len 48 \
+  --pred_len 336 \
+  --e_layers 1 \
+  --d_layers 1 \
+  --factor 3 \
+  --enc_in 7 \
+  --dec_in 7 \
+  --c_out 7 \
+  --des MSE_baseline \
+  --itr 1 \
+  --batch_size 128 \
+  --n_heads 4 \
+  --sobolev_loss_mode base \
+  --no_save \
+  --fix_seed 2023 \
+  --output_pred \
+  --results "${RESULTS_DIR}" \
+  --checkpoints "${CHECKPOINTS_DIR}" \
+  --gpu "${GPU}"
+fi
+
+echo "Running ETTm1_96_720_PatchTST_base_pl720_long_term_forecast_MSE_baseline_0"
+if [[ -f "${RESULTS_DIR}/ETTm1_96_720_PatchTST_base_pl720_long_term_forecast_MSE_baseline_0/metrics.yaml" && "${RERUN:-0}" != "1" ]]; then
+  echo "Skip existing ETTm1_96_720_PatchTST_base_pl720_long_term_forecast_MSE_baseline_0"
+else
+"${PYTHON_BIN}" -u run.py \
+  --task_name long_term_forecast \
+  --is_training 1 \
+  --root_path ./dataset/ETT-small/ \
+  --data_path ETTm1.csv \
+  --model_id ETTm1_96_720 \
+  --model PatchTST \
+  --data ETTm1 \
+  --features M \
+  --seq_len 96 \
+  --label_len 48 \
+  --pred_len 720 \
+  --e_layers 3 \
+  --d_layers 1 \
+  --factor 3 \
+  --enc_in 7 \
+  --dec_in 7 \
+  --c_out 7 \
+  --des MSE_baseline \
+  --itr 1 \
+  --batch_size 128 \
+  --n_heads 4 \
+  --sobolev_loss_mode base \
+  --no_save \
+  --fix_seed 2023 \
+  --output_pred \
+  --results "${RESULTS_DIR}" \
+  --checkpoints "${CHECKPOINTS_DIR}" \
+  --gpu "${GPU}"
+fi
