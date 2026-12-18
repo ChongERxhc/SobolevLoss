@@ -1,3 +1,6 @@
+# Adapted from TQNet (https://github.com/ACAT-SCUT/TQNet),
+# licensed under the Apache License 2.0. Modified from the original
+# implementation; see docs/THIRD_PARTY_NOTICES.md.
 import torch
 import torch.nn as nn
 

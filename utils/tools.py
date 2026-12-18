@@ -182,7 +182,7 @@ class EarlyStopping:
         self.delta = delta
 
     def __call__(self, val_loss, model, path, **kwargs):
-        # 如果val_loss为nan或inf，直接记为一次count
+        # If val_loss is NaN or Inf, increment the counter directly
         if np.isnan(val_loss) or np.isinf(val_loss):
             self.counter += 1
             print(f'Validation loss is NaN or Inf. EarlyStopping counter: \033[91m{self.counter} out of {self.patience}\033[0m')
@@ -237,30 +237,30 @@ class BufferSummaryWriter:
         self.figure_buffer = [] # list of (tag, figure, step)
 
     def add_scalar(self, tag, value, step):
-        # 既然最后要给 TensorBoard，这里只管存，不做转换
+        # Store the data for later TensorBoard logging without conversion
         self.scalar_buffer.append((tag, value, step))
 
     def add_figure(self, tag, figure, step):
-        # 注意：matplotlib figure 比较占内存
-        # 必须在这里转成 Tensor 或 Array 存起来，然后关闭 figure，否则内存爆炸
+        # Note: matplotlib figures consume significant memory.
+        # Convert the figure to an array here for storage instead of keeping the figure itself.
         figure.canvas.draw()
         data = np.frombuffer(figure.canvas.tostring_rgb(), dtype=np.uint8)
         w, h = figure.canvas.get_width_height()
         data = data.reshape((h, w, 3))
         
-        # TensorBoard add_image 需要 (C, H, W)
+        # TensorBoard add_image expects (C, H, W)
         data = data.transpose(2, 0, 1)
         self.figure_buffer.append((tag, data, step))
 
     def close(self):
-        # 只有在最后这一刻，才创建 SummaryWriter 并产生 I/O
+        # Initialize the SummaryWriter only when writing the buffered data
         writer = SummaryWriter(log_dir=self.log_dir)
 
         for tag, value, step in self.scalar_buffer:
             writer.add_scalar(tag, value, step)
             
         for tag, img_data, step in self.figure_buffer:
-            # 注意是 add_image 不是 add_figure，因为我们已经转成了 array
+            # Use add_image instead of add_figure because the figure has already been converted to an array
             writer.add_image(tag, img_data, step)
             
         writer.close()
@@ -269,7 +269,7 @@ class BufferSummaryWriter:
 class LocalBufferWriter:
     def __init__(self, log_dir):
         self.log_dir = log_dir
-        # 数据结构: { 'scalars': {...}, 'figures': {...} }
+        # Data structure: { 'scalars': {...}, 'figures': {...} }
         self.data = {
             'scalars': {},
             'figures': {}
@@ -287,23 +287,23 @@ class LocalBufferWriter:
 
     def add_figure(self, tag, figure, step):
         """
-        将 matplotlib figure 转为 RGB numpy 数组缓存
+        Convert a matplotlib figure to an RGB numpy array and buffer it.
         """
         if tag not in self.data['figures']:
             self.data['figures'][tag] = {'steps': [], 'images': []}
 
-        # === 核心黑魔法：Figure -> Numpy Array ===
-        # 1. 强制重绘，确保内容是最新的
+        # === Convert the matplotlib figure to a NumPy array ===
+        # 1. Force a redraw to make sure the content is up to date
         figure.canvas.draw()
         
-        # 2. 获取 RGB 数据 (H, W, 3)
-        # 注意：frombuffer 拿出来是 flat 的，需要 reshape
+        # 2. Get the RGB data (H, W, 3)
+        # Note: frombuffer returns a flat array, so it needs to be reshaped
         data = np.frombuffer(figure.canvas.tostring_argb(), dtype=np.uint8)
         w, h = figure.canvas.get_width_height()
         data = data.reshape((h, w, 4))
         data = data[:, :, 1:4]
         
-        # 3. 存入列表 (为了节省空间，建议在这里 copy 一份，防止引用问题)
+        # 3. Append to the list (copy the array to avoid retaining references to the original buffer)
         self.data['figures'][tag]['steps'].append(step)
         self.data['figures'][tag]['images'].append(data.copy())
 
@@ -346,7 +346,7 @@ def visual(true, preds=None, name='./pic/test.pdf'):
 
 
 def plot_heatmap(matrix, save_path=None):
-    f = plt.figure(dpi=300, figsize=(4, 3))  # 如果只画一条线，就用红色，高改为3->2.5
+    f = plt.figure(dpi=300, figsize=(4, 3))
     f.subplots_adjust(top=0.9, left=0.1, right=0.9, bottom=0.2)
     ax = f.add_subplot(1, 1, 1)
     cax = ax.matshow(matrix, cmap='viridis')
@@ -365,7 +365,7 @@ def log_heatmap(writer, matrix, tag, step):
 
 
 def plot_weight_dist(weights, save_path=None):
-    f = plt.figure(dpi=300, figsize=(8, 3))  # 如果只画一条线，就用红色，高改为3->2.5
+    f = plt.figure(dpi=300, figsize=(8, 3))
     f.subplots_adjust(top=0.9, left=0.1, right=0.9, bottom=0.2)
     ax = f.add_subplot(1, 1, 1)
     plt.bar(range(len(weights)), weights)
@@ -448,18 +448,19 @@ def pv(msg, verbose):
 
 def split_dataset_with_overlap(dataset, n, r):
     """
-    将 dataset 分成 n 份，每份和下一份重叠 r (0<=r<1) 比例的元素。
-    返回 List[Subset]，每个 Subset 可直接喂 DataLoader。
+    Split the dataset into n parts, where each part overlaps the next one by
+    a fraction r (0<=r<1) of its elements.
+    Returns a list of Subset objects that can be fed directly to a DataLoader.
     """
     length = len(dataset)
     if not (0 <= r < 1):
-        raise ValueError("r 必须在 [0, 1) 范围内")
+        raise ValueError("r must be in [0, 1)")
     if n <= 0 or length < n:
-        raise ValueError("n 参数不合法")
+        raise ValueError("invalid value of n")
 
     part_len = int((length + (n - 1) * r) / n)
     if part_len <= 0:
-        raise ValueError("每份长度过小")
+        raise ValueError("split length is too small")
     overlap_len = int(part_len * r)
 
     splits = []
@@ -474,12 +475,12 @@ def split_dataset_with_overlap(dataset, n, r):
 
 def split_dataset(dataset, r):
     """
-    将 dataset 分成两份，比例为 r:(1-r)。
-    返回 List[Subset]，每个 Subset 可直接喂 DataLoader。
+    Split the dataset into two parts with ratio r:(1-r).
+    Returns a list of Subset objects that can be fed directly to a DataLoader.
     """
     length = len(dataset)
     if not (0 < r < 1):
-        raise ValueError("r 必须在 (0, 1) 范围内")
+        raise ValueError("r must be in (0, 1)")
 
     len1 = int(length * r)
     return Subset(dataset, list(range(0, len1))), Subset(dataset, list(range(len1, length)))

@@ -1,3 +1,6 @@
+# Adapted from CycleNet (https://github.com/ACAT-SCUT/CycleNet),
+# licensed under the Apache License 2.0. Modified from the original
+# implementation; see docs/THIRD_PARTY_NOTICES.md.
 import torch
 import torch.nn as nn
 

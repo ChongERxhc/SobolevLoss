@@ -24,10 +24,17 @@ The included experiment scripts cover:
 
 The supported loss modes are:
 
-- `base`: the original forecasting loss
-- `bb1`: the original loss with first- and second-derivative terms
-- `bb2`: smoothed-signal, residual, first-derivative, and second-derivative
-  terms
+- `base`: the standard forecasting objective (MSE in the reported baseline
+  experiments)
+- `bb1`: the original forecasting loss with first-order derivative
+  supervision (the reported BB1 setting)
+- `bb2`: Reconstruction-Based Sobolev Supervision, combining smoothed-signal
+  and residual terms with an optional first-order derivative term (the
+  proposed method)
+
+The implementation also supports optional second-order derivative
+supervision. The included BB2 experiment scripts for the reported method set
+`loss_a2=0`.
 
 ## Installation
 
@@ -307,4 +314,5 @@ results reported in `result/combined_results.csv`.
 This repository is built on top of
 [Time-Series-Library (TSLib)](https://github.com/thuml/Time-Series-Library).
 We thank the TSLib authors for their codebase and the preprocessed dataset
-release.
+release. Copyright notices and license texts for this and other third-party
+components are listed in [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).

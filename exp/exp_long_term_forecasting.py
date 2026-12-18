@@ -49,7 +49,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         device = self.device
         h_list = torch.tensor(resolve_sobolev_h_list(self.args, train_data=train_data), dtype=torch.float32, device=device)
         L = self.pred_len
-        C = self.args.enc_in  # channel数
+        C = self.args.enc_in  # number of channels
         if h_list.numel() != C:
             raise ValueError(f"h list length for {self.args.data_path} is {h_list.numel()}, but enc_in is {C}")
 
@@ -285,7 +285,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
                     scaler.update()
                 else:
                     loss.backward()
-                model_optim.step()
+                    model_optim.step()
 
                 if self.args.lradj in ['TST']:
                     scheduler.step(verbose=(i + 1 == train_steps))

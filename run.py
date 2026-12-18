@@ -56,7 +56,7 @@ if __name__ == '__main__':
     parser.add_argument('--freq', type=str, default='h',
                         help='freq for time features encoding, options: [s:secondly, t:minutely, h:hourly, d:daily, b:business days, w:weekly, m:monthly], you can also use more detailed freq like 15min or 3h')
     parser.add_argument('--add_noise', action='store_true', help='add noise')
-    parser.add_argument('--noise_amp', type=float, default=1, help='noise ampitude')
+    parser.add_argument('--noise_amp', type=float, default=1, help='noise amplitude')
     parser.add_argument('--noise_freq_percentage', type=float, default=0.05, help='noise frequency percentage')
     parser.add_argument('--noise_seed', type=int, default=2023, help='noise seed')
     parser.add_argument('--noise_type', type=str, default='sin', help='noise type, options: [sin, normal]')
@@ -143,29 +143,29 @@ if __name__ == '__main__':
     parser.add_argument('--h_n_jobs', type=int, default=1, help='parallel jobs for wn h search')
 
     ############################################Sobolev loss############################################
-    # 原序列(orginal) = 高斯平滑后序列(smooth) + 残差序列(residual)
-    # 一阶导数序列(velocity) = (高斯平滑后序列)'
-    # 二阶导数序列(accel) = (一阶导数序列)'
-    # 原序列lossfunction和权重
-    parser.add_argument('--loss', type=str, default='MSE', help='loss function for orginal loss')
+    # Original sequence (original) = smoothed sequence (smooth) + residual sequence (residual)
+    # First-order derivative sequence (velocity) = derivative of the smoothed sequence
+    # Second-order derivative sequence (accel) = derivative of the first-order derivative sequence
+    # Loss function and weight for the original sequence
+    parser.add_argument('--loss', type=str, default='MSE', help='loss function for original loss')
     parser.add_argument('--loss_ao', type=float, default=1.0, help='weight for smoothness MSE loss')
-    # 高斯平滑后序列lossfunction和权重
+    # Loss function and weight for the smoothed sequence
     parser.add_argument('--auxi_loss0', type=str, default='MAE', help='loss function for smoothness loss')
     parser.add_argument('--loss_a0', type=float, default=0.8, help='weight for smoothness MSE loss')
-    # 残差序列lossfunction和权重
+    # Loss function and weight for the residual sequence
     parser.add_argument('--auxi_lossr', type=str, default='MSE', help='loss function for residual loss')
     parser.add_argument('--loss_ar', type=float, default=0.2, help='weight for residual MSE loss')
-    # 一阶导数序列lossfunction和权重
+    # Loss function and weight for the first-order derivative sequence
     parser.add_argument('--auxi_loss1', type=str, default='MAE', help='loss function for velocity loss')
     parser.add_argument('--loss_a1', type=float, default=0.8, help='weight for velocity MSE loss')
-    # 二阶导数序列lossfunction和权重
+    # Loss function and weight for the second-order derivative sequence
     parser.add_argument('--auxi_loss2', type=str, default='MAE', help='loss function for accel loss')
     parser.add_argument('--loss_a2', type=float, default=0.0, help='weight for accel loss')
-    # 版本
+    # Mode
     parser.add_argument('--sobolev_loss_mode', type=str, default='base', choices=['base', 'bb1', 'bb2'], help='sobolev loss mode')
-    # base：原序列
-    # bb1：原序列+一阶导数序列
-    # bb2：高斯平滑后序列+一阶导数序列+残差序列
+    # base: original sequence
+    # bb1: original sequence + first-order derivative sequence
+    # bb2: smoothed sequence + first-order derivative sequence + residual sequence
     ############################################Sobolev loss############################################
 
     # GPU

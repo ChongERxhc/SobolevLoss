@@ -214,7 +214,7 @@ class Exp_Basic(object):
         finally:
             self.args.force_eval_loader = old_force_eval_loader
         if test:
-            #########做了特殊的修改，目的是为了直接看在训练级上训练的效果#########
+            # Load the saved model checkpoint for evaluation.
             print('loading model')
             self.model.load_state_dict(torch.load(os.path.join(self.args.checkpoints, setting, 'checkpoint.pth')))
 
