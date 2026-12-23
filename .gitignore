@@ -1,0 +1,23 @@
+# Datasets are downloaded separately; see README "Data Preparation"
+dataset/
+
+# Training outputs
+checkpoints/
+results/
+test_results/
+exp_result/
+exp_results/
+result_long_term_forecast.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environment / editors
+.env
+.venv/
+.idea/
+.vscode/
+.DS_Store
